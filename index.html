@@ -3,14 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>신나는 파닉스 음절 퀴즈 🌟</title>
     
-    <!-- 📱 핸드폰 홈 화면 어플 아이콘 및 앱 모드 설정 -->
+    <!-- 📱 홈 화면 앱 이름 지정 -->
+    <title>파닉스퀴즈</title>
+    <meta name="apple-mobile-web-app-title" content="파닉스퀴즈">
+    <meta name="application-name" content="파닉스퀴즈">
+
+    <!-- 🍎 아이폰 & 안드로이드 홈 화면 전용 아이콘 이미지 연결 -->
+    <!-- GitHub 저장소에 올려두신 icon.png 파일을 우선으로 불러옵니다. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+    
+    <!-- 아이콘 파일(icon.png)을 만들기 전 테스트용 백업 이모지 링크 -->
     <link rel="apple-touch-icon" href="https://fav.farm/🔤">
-    <link rel="icon" href="https://fav.farm/🔤">
+    
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="파닉스퀴즈">
 
     <!-- Confetti CDN -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
@@ -146,6 +154,7 @@
             font-weight: 900;
             letter-spacing: 2px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.15);
+            text-transform: lowercase; /* 소문자 변환 보장 */
         }
 
         /* Hint Box */
@@ -334,8 +343,8 @@
         <!-- Category Selector -->
         <select id="categorySelect" class="category-select" onchange="changeCategory()">
             <option value="all">🌐 전체 퀴즈 섞어서 풀기</option>
-            <option value="basic">1. 기본 자음+모음 (Ha, Ba...)</option>
-            <option value="digraph">2. 주요 이중자음 (Ch, Sh...)</option>
+            <option value="basic">1. 기본 자음+모음 (ha, ba...)</option>
+            <option value="digraph">2. 주요 이중자음 (ch, sh...)</option>
             <option value="rcontrolled">3. R-조합 모음 (ur, ir...)</option>
             <option value="magice">4. 매직 E (a_e, i_e...)</option>
         </select>
@@ -347,7 +356,7 @@
 
         <!-- Question Section -->
         <div class="question-box">
-            <div id="questionText" class="question-text">Ha</div>
+            <div id="questionText" class="question-text">ha</div>
         </div>
 
         <!-- Hint Section -->
@@ -374,54 +383,54 @@
     </div>
 
     <script>
-        // Database
+        // Database (모든 영문 알파벳 소문자로 변경 완료)
         const quizDatabase = {
             basic: [
-                { q: "Ha", a: "하", options: ["하", "가", "마", "바"], hintWord: "Hat 🎩" },
-                { q: "He", a: "헤", options: ["헤", "세", "레", "데"], hintWord: "Hen 🐔" },
-                { q: "Hi", a: "히", options: ["히", "지", "키", "피"], hintWord: "Hit 🏏" },
-                { q: "Ho", a: "호", options: ["호", "노", "도", "모"], hintWord: "Hot ♨️" },
-                { q: "Hu", a: "허", options: ["허", "서", "너", "러"], hintWord: "Hut 🛖" },
-                { q: "Ba", a: "바", options: ["바", "나", "다", "라"], hintWord: "Bag 👜" },
-                { q: "Be", a: "베", options: ["베", "게", "네", "데"], hintWord: "Bed 🛏️" },
-                { q: "Bi", a: "비", options: ["비", "시", "지", "치"], hintWord: "Big 🐘" },
-                { q: "Bo", a: "보", options: ["보", "소", "조", "초"], hintWord: "Box 📦" },
-                { q: "Bu", a: "버", options: ["버", "서", "저", "처"], hintWord: "Bus 🚌" },
-                { q: "Ma", a: "마", options: ["마", "사", "아", "자"], hintWord: "Map 🗺️" },
-                { q: "Me", a: "메", options: ["메", "세", "에", "제"], hintWord: "Men 👨‍👨‍👦" },
-                { q: "Mi", a: "미", options: ["미", "시", "이", "지"], hintWord: "Milk 🥛" },
-                { q: "Mo", a: "모", options: ["모", "소", "오", "조"], hintWord: "Mom 👩" },
-                { q: "Mu", a: "머", options: ["머", "서", "어", "저"], hintWord: "Mum 🌸" },
-                { q: "Ta", a: "타", options: ["타", "파", "하", "카"], hintWord: "Tap 🚰" },
-                { q: "Te", a: "테", options: ["테", "페", "헤", "케"], hintWord: "Ten 🔟" },
-                { q: "Ti", a: "티", options: ["티", "피", "히", "키"], hintWord: "Tin 🥫" },
-                { q: "To", a: "토", options: ["토", "포", "호", "코"], hintWord: "Top 🔝" },
-                { q: "Tu", a: "투", options: ["투", "푸", "후", "쿠"], hintWord: "Tub 🛁" },
-                { q: "Sa", a: "사", options: ["사", "아", "자", "차"], hintWord: "Sad 😢" },
-                { q: "Se", a: "세", options: ["세", "에", "제", "체"], hintWord: "Set 🧩" },
-                { q: "Si", a: "시", options: ["시", "이", "지", "치"], hintWord: "Sit 🪑" },
-                { q: "So", a: "소", options: ["소", "오", "조", "초"], hintWord: "So 🌟" },
-                { q: "Su", a: "서", options: ["서", "어", "저", "처"], hintWord: "Sun ☀️" }
+                { q: "ha", a: "하", options: ["하", "가", "마", "바"], hintWord: "hat 🎩" },
+                { q: "he", a: "헤", options: ["헤", "세", "레", "데"], hintWord: "hen 🐔" },
+                { q: "hi", a: "히", options: ["히", "지", "키", "피"], hintWord: "hit 🏏" },
+                { q: "ho", a: "호", options: ["호", "노", "도", "모"], hintWord: "hot ♨️" },
+                { q: "hu", a: "허", options: ["허", "서", "너", "러"], hintWord: "hut 🛖" },
+                { q: "ba", a: "바", options: ["바", "나", "다", "라"], hintWord: "bag 👜" },
+                { q: "be", a: "베", options: ["베", "게", "네", "데"], hintWord: "bed 🛏️" },
+                { q: "bi", a: "비", options: ["비", "시", "지", "치"], hintWord: "big 🐘" },
+                { q: "bo", a: "보", options: ["보", "소", "조", "초"], hintWord: "box 📦" },
+                { q: "bu", a: "버", options: ["버", "서", "저", "처"], hintWord: "bus 🚌" },
+                { q: "ma", a: "마", options: ["마", "사", "아", "자"], hintWord: "map 🗺️" },
+                { q: "me", a: "메", options: ["메", "세", "에", "제"], hintWord: "men 👨‍👨‍👦" },
+                { q: "mi", a: "미", options: ["미", "시", "이", "지"], hintWord: "milk 🥛" },
+                { q: "mo", a: "모", options: ["모", "소", "오", "조"], hintWord: "mom 👩" },
+                { q: "mu", a: "머", options: ["머", "서", "어", "저"], hintWord: "mum 🌸" },
+                { q: "ta", a: "타", options: ["타", "파", "하", "카"], hintWord: "tap 🚰" },
+                { q: "te", a: "테", options: ["테", "페", "헤", "케"], hintWord: "ten 🔟" },
+                { q: "ti", a: "티", options: ["티", "피", "히", "키"], hintWord: "tin 🥫" },
+                { q: "to", a: "토", options: ["토", "포", "호", "코"], hintWord: "top 🔝" },
+                { q: "tu", a: "투", options: ["투", "푸", "후", "쿠"], hintWord: "tub 🛁" },
+                { q: "sa", a: "사", options: ["사", "아", "자", "차"], hintWord: "sad 😢" },
+                { q: "se", a: "세", options: ["세", "에", "제", "체"], hintWord: "set 🧩" },
+                { q: "si", a: "시", options: ["시", "이", "지", "치"], hintWord: "sit 🪑" },
+                { q: "so", a: "소", options: ["소", "오", "조", "초"], hintWord: "so 🌟" },
+                { q: "su", a: "서", options: ["서", "어", "저", "처"], hintWord: "sun ☀️" }
             ],
             digraph: [
-                { q: "Ch", a: "츠", options: ["츠", "크", "스", "프"], hintWord: "Chip 🍟" },
-                { q: "Sh", a: "쉬", options: ["쉬", "스", "샤", "쇼"], hintWord: "Ship 🚢" },
-                { q: "Th", a: "쓰", options: ["쓰", "뜨", "쁘", "트"], hintWord: "Thin 🧵" },
-                { q: "Ph", a: "프", options: ["프", "트", "크", "흐"], hintWord: "Phone 📱" },
-                { q: "Ck", a: "크", options: ["크", "트", "프", "스"], hintWord: "Duck 🦆" }
+                { q: "ch", a: "츠", options: ["츠", "크", "스", "프"], hintWord: "chip 🍟" },
+                { q: "sh", a: "쉬", options: ["쉬", "스", "샤", "쇼"], hintWord: "ship 🚢" },
+                { q: "th", a: "쓰", options: ["쓰", "뜨", "쁘", "트"], hintWord: "thin 🧵" },
+                { q: "ph", a: "프", options: ["프", "트", "크", "흐"], hintWord: "phone 📱" },
+                { q: "ck", a: "크", options: ["크", "트", "프", "스"], hintWord: "duck 🦆" }
             ],
             rcontrolled: [
-                { q: "ur", a: "얼", options: ["얼", "아", "오", "우"], hintWord: "Burger 🍔" },
-                { q: "ir", a: "얼", options: ["얼", "에", "이", "유"], hintWord: "Bird 🐦" },
-                { q: "er", a: "얼", options: ["얼", "악", "옥", "억"], hintWord: "Teacher 🧑‍🏫" },
-                { q: "ar", a: "아", options: ["아", "오", "우", "에"], hintWord: "Car 🚗" },
-                { q: "or", a: "오", options: ["오", "아", "우", "에"], hintWord: "Fork 🍴" }
+                { q: "ur", a: "얼", options: ["얼", "아", "오", "우"], hintWord: "burger 🍔" },
+                { q: "ir", a: "얼", options: ["얼", "에", "이", "유"], hintWord: "bird 🐦" },
+                { q: "er", a: "얼", options: ["얼", "악", "옥", "억"], hintWord: "teacher 🧑‍🏫" },
+                { q: "ar", a: "아", options: ["아", "오", "우", "에"], hintWord: "car 🚗" },
+                { q: "or", a: "오", options: ["오", "아", "우", "에"], hintWord: "fork 🍴" }
             ],
             magice: [
-                { q: "a_e", a: "에이", options: ["에이", "아", "애", "어"], hintWord: "Cake 🎂" },
-                { q: "i_e", a: "아이", options: ["아이", "이", "애", "어"], hintWord: "Bike 🚲" },
-                { q: "o_e", a: "오우", options: ["오우", "오", "아", "우"], hintWord: "Home 🏠" },
-                { q: "u_e", a: "유", options: ["유", "우", "어", "아"], hintWord: "Cute 🐱" }
+                { q: "a_e", a: "에이", options: ["에이", "아", "애", "어"], hintWord: "cake 🎂" },
+                { q: "i_e", a: "아이", options: ["아이", "이", "애", "어"], hintWord: "bike 🚲" },
+                { q: "o_e", a: "오우", options: ["오우", "오", "아", "우"], hintWord: "home 🏠" },
+                { q: "u_e", a: "유", options: ["유", "우", "어", "아"], hintWord: "cute 🐱" }
             ]
         };
 
