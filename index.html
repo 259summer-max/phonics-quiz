@@ -89,7 +89,7 @@
 
         /* Category Selector */
         .category-select {
-            padding: 10px;
+            padding: 12px;
             border-radius: 14px;
             border: 2px solid #E2E8F0;
             font-size: 0.95rem;
@@ -127,38 +127,17 @@
             background: linear-gradient(135deg, #A29BFE 0%, #6C5CE7 100%);
             color: white;
             border-radius: 24px;
-            padding: 28px 20px;
+            padding: 36px 20px;
             text-align: center;
             position: relative;
             box-shadow: 0 8px 20px rgba(108, 92, 231, 0.25);
         }
 
         .question-text {
-            font-size: 3.2rem;
+            font-size: 3.6rem;
             font-weight: 900;
             letter-spacing: 2px;
-            margin-bottom: 10px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.15);
-        }
-
-        .sound-btn {
-            background: #FFE66D;
-            color: #2D3436;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 50px;
-            font-weight: bold;
-            font-size: 1rem;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: transform 0.1s;
-        }
-
-        .sound-btn:active {
-            transform: scale(0.95);
         }
 
         /* Hint Box */
@@ -169,9 +148,9 @@
             font-weight: bold;
             cursor: pointer;
             text-decoration: underline;
-            font-size: 0.95rem;
+            font-size: 1rem;
             align-self: center;
-            margin-top: -8px;
+            margin-top: -4px;
         }
 
         .hint-display {
@@ -201,8 +180,8 @@
         .option-btn {
             border: none;
             border-radius: 20px;
-            padding: 20px 10px;
-            font-size: 1.8rem;
+            padding: 22px 10px;
+            font-size: 1.9rem;
             font-weight: bold;
             color: white;
             cursor: pointer;
@@ -355,15 +334,12 @@
 
         <!-- Mascot Character -->
         <div class="character-box">
-            <div id="mascot" class="mascot" onclick="playMascotSound()">🐶</div>
+            <div id="mascot" class="mascot" onclick="playMascotAnimation()">🐶</div>
         </div>
 
         <!-- Question Section -->
         <div class="question-box">
             <div id="questionText" class="question-text">Ha</div>
-            <button class="sound-btn" onclick="speakQuestion()">
-                🔊 소리 듣기
-            </button>
         </div>
 
         <!-- Hint Section -->
@@ -449,68 +425,6 @@
         let currentQuestion = null;
         let stars = 0;
         let combo = 0;
-        let audioCtx = null;
-
-        // Sound Generator via Web Audio API
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-        }
-
-        function playCorrectSound() {
-            initAudio();
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(523.25, now); // C5
-            osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
-            osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
-            osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
-
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now);
-            osc.stop(now + 0.5);
-        }
-
-        function playWrongSound() {
-            initAudio();
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(200, now);
-            osc.frequency.setValueAtTime(150, now + 0.15);
-
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now);
-            osc.stop(now + 0.3);
-        }
-
-        // Web Speech API
-        function speakQuestion() {
-            if (!currentQuestion) return;
-            window.speechSynthesis.cancel();
-            
-            const textToSpeak = currentQuestion.q.replace('_', ' ');
-            const utterance = new SpeechSynthesisUtterance(textToSpeak);
-            utterance.lang = 'en-US';
-            utterance.rate = 0.8; // Slightly slower for kids
-            window.speechSynthesis.speak(utterance);
-        }
 
         // Category Management
         function changeCategory() {
@@ -530,17 +444,13 @@
 
         // Game Logic
         function nextQuestion() {
-            // Hide hint
             document.getElementById('hintDisplay').style.display = 'none';
 
-            // Pick random question
             const randomIndex = Math.floor(Math.random() * currentQuizList.length);
             currentQuestion = currentQuizList[randomIndex];
 
-            // Render Question Text
             document.getElementById('questionText').innerText = currentQuestion.q;
 
-            // Render Options (Shuffle)
             const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
             const optionBtns = document.querySelectorAll('.option-btn');
             
@@ -549,14 +459,8 @@
                 optionBtns[idx].dataset.val = opt;
             });
 
-            // Random Mascot
             const randomMascot = mascots[Math.floor(Math.random() * mascots.length)];
             document.getElementById('mascot').innerText = randomMascot;
-
-            // Auto Speak
-            setTimeout(() => {
-                speakQuestion();
-            }, 300);
         }
 
         function checkAnswer(btnIdx) {
@@ -564,17 +468,13 @@
             const selectedVal = selectedBtn.dataset.val;
 
             if (selectedVal === currentQuestion.a) {
-                // Correct!
-                playCorrectSound();
                 stars++;
                 combo++;
                 
-                // Mascot animation
                 const mascot = document.getElementById('mascot');
                 mascot.classList.add('bounce');
                 setTimeout(() => mascot.classList.remove('bounce'), 600);
 
-                // Confetti
                 if (typeof confetti === 'function') {
                     confetti({
                         particleCount: 60,
@@ -583,17 +483,10 @@
                     });
                 }
 
-                // Praise Toast
                 showToast(getEncouragingPhrase());
-
-                // Update UI
                 updateStats();
-
-                // Next Quiz after short delay
                 setTimeout(nextQuestion, 1200);
             } else {
-                // Wrong
-                playWrongSound();
                 combo = 0;
                 updateStats();
                 showToast("아쉬워요! 다시 해볼까? 💖");
@@ -639,7 +532,7 @@
             hintDisplay.style.display = 'block';
         }
 
-        function playMascotSound() {
+        function playMascotAnimation() {
             const mascot = document.getElementById('mascot');
             mascot.classList.add('bounce');
             setTimeout(() => mascot.classList.remove('bounce'), 600);
