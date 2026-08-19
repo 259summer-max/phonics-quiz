@@ -4,18 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <!-- 📱 홈 화면 앱 이름 지정 -->
+    <!-- 📱 홈 화면 앱 이름 및 아이콘 설정 -->
     <title>파닉스퀴즈</title>
     <meta name="apple-mobile-web-app-title" content="파닉스퀴즈">
     <meta name="application-name" content="파닉스퀴즈">
 
-    <!-- 🍎 아이폰 & 안드로이드 홈 화면 전용 아이콘 이미지 연결 -->
-    <!-- GitHub 저장소에 올려두신 icon.png 파일을 우선으로 불러옵니다. -->
-    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
-    
-    <!-- 아이콘 파일(icon.png)을 만들기 전 테스트용 백업 이모지 링크 -->
-    <link rel="apple-touch-icon" href="https://fav.farm/🔤">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://api.iconify.design/emojione:input-latin-lowercase.svg">
+    <link rel="icon" type="image/svg+xml" href="https://api.iconify.design/emojione:input-latin-lowercase.svg">
     
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -143,10 +138,14 @@
             background: linear-gradient(135deg, #A29BFE 0%, #6C5CE7 100%);
             color: white;
             border-radius: 24px;
-            padding: 36px 20px;
+            padding: 26px 20px;
             text-align: center;
             position: relative;
             box-shadow: 0 8px 20px rgba(108, 92, 231, 0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
         }
 
         .question-text {
@@ -154,7 +153,29 @@
             font-weight: 900;
             letter-spacing: 2px;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.15);
-            text-transform: lowercase; /* 소문자 변환 보장 */
+            text-transform: lowercase;
+        }
+
+        /* Sound Button */
+        .sound-btn {
+            background: #FFE66D;
+            color: #2D3436;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .sound-btn:active {
+            transform: scale(0.95);
+            background-color: #ffd43b;
         }
 
         /* Hint Box */
@@ -198,7 +219,7 @@
             border: none;
             border-radius: 20px;
             padding: 22px 10px;
-            font-size: 1.9rem;
+            font-size: 1.8rem;
             font-weight: bold;
             color: white;
             cursor: pointer;
@@ -343,10 +364,10 @@
         <!-- Category Selector -->
         <select id="categorySelect" class="category-select" onchange="changeCategory()">
             <option value="all">🌐 전체 퀴즈 섞어서 풀기</option>
-            <option value="basic">1. 기본 자음+모음 (ha, ba...)</option>
-            <option value="digraph">2. 주요 이중자음 (ch, sh...)</option>
-            <option value="rcontrolled">3. R-조합 모음 (ur, ir...)</option>
-            <option value="magice">4. 매직 E (a_e, i_e...)</option>
+            <option value="basic">1. 기본 자음+모음 (ha, ba, fa...)</option>
+            <option value="blend">2. 이중자음+모음 (cha, sha, tha, pha...)</option>
+            <option value="vowelteam">3. 이중모음 (ee, ea, oo, ai...)</option>
+            <option value="rcontrolled">4. R-조합 모음 (ur, ir, ar...)</option>
         </select>
 
         <!-- Mascot Character -->
@@ -354,9 +375,12 @@
             <div id="mascot" class="mascot" onclick="playMascotAnimation()">🐶</div>
         </div>
 
-        <!-- Question Section -->
+        <!-- Question Section with Manual Audio Button -->
         <div class="question-box">
             <div id="questionText" class="question-text">ha</div>
+            <button class="sound-btn" onclick="speakQuestion()">
+                🔊 소리 듣기
+            </button>
         </div>
 
         <!-- Hint Section -->
@@ -383,7 +407,7 @@
     </div>
 
     <script>
-        // Database (모든 영문 알파벳 소문자로 변경 완료)
+        // Database (th -> θ접두사, f/ph -> f접두사 적용 완료)
         const quizDatabase = {
             basic: [
                 { q: "ha", a: "하", options: ["하", "가", "마", "바"], hintWord: "hat 🎩" },
@@ -396,6 +420,11 @@
                 { q: "bi", a: "비", options: ["비", "시", "지", "치"], hintWord: "big 🐘" },
                 { q: "bo", a: "보", options: ["보", "소", "조", "초"], hintWord: "box 📦" },
                 { q: "bu", a: "버", options: ["버", "서", "저", "처"], hintWord: "bus 🚌" },
+                { q: "fa", a: "f파", options: ["f파", "바", "마", "타"], hintWord: "fan 🪭" },
+                { q: "fe", a: "f페", options: ["f페", "베", "메", "테"], hintWord: "fence 🤺" },
+                { q: "fi", a: "f피", options: ["f피", "비", "미", "티"], hintWord: "fish 🐟" },
+                { q: "fo", a: "f포", options: ["f포", "보", "모", "토"], hintWord: "fox 🦊" },
+                { q: "fu", a: "f퍼", options: ["f퍼", "버", "머", "터"], hintWord: "fun 🎈" },
                 { q: "ma", a: "마", options: ["마", "사", "아", "자"], hintWord: "map 🗺️" },
                 { q: "me", a: "메", options: ["메", "세", "에", "제"], hintWord: "men 👨‍👨‍👦" },
                 { q: "mi", a: "미", options: ["미", "시", "이", "지"], hintWord: "milk 🥛" },
@@ -412,12 +441,42 @@
                 { q: "so", a: "소", options: ["소", "오", "조", "초"], hintWord: "so 🌟" },
                 { q: "su", a: "서", options: ["서", "어", "저", "처"], hintWord: "sun ☀️" }
             ],
-            digraph: [
-                { q: "ch", a: "츠", options: ["츠", "크", "스", "프"], hintWord: "chip 🍟" },
-                { q: "sh", a: "쉬", options: ["쉬", "스", "샤", "쇼"], hintWord: "ship 🚢" },
-                { q: "th", a: "쓰", options: ["쓰", "뜨", "쁘", "트"], hintWord: "thin 🧵" },
-                { q: "ph", a: "프", options: ["프", "트", "크", "흐"], hintWord: "phone 📱" },
-                { q: "ck", a: "크", options: ["크", "트", "프", "스"], hintWord: "duck 🦆" }
+            blend: [
+                { q: "cha", a: "차", options: ["차", "샤", "θ싸", "카"], hintWord: "chat 💬" },
+                { q: "che", a: "체", options: ["체", "쉐", "θ쎄", "테"], hintWord: "check 📋" },
+                { q: "chi", a: "치", options: ["치", "쉬", "θ씨", "키"], hintWord: "chip 🍟" },
+                { q: "cho", a: "초", options: ["초", "쇼", "θ쏘", "코"], hintWord: "chop 🪓" },
+                { q: "chu", a: "처", options: ["처", "셔", "θ써", "커"], hintWord: "church ⛪" },
+                { q: "sha", a: "샤", options: ["샤", "차", "θ싸", "f파"], hintWord: "shadow 👤" },
+                { q: "she", a: "쉬", options: ["쉬", "치", "f피", "히"], hintWord: "shell 🐚" },
+                { q: "shi", a: "쉬", options: ["쉬", "치", "θ씨", "f피"], hintWord: "ship 🚢" },
+                { q: "sho", a: "쇼", options: ["쇼", "초", "θ쏘", "f포"], hintWord: "shop 🛍️" },
+                { q: "shu", a: "슈", options: ["슈", "추", "θ쑤", "f푸"], hintWord: "shut 🚪" },
+                { q: "tha", a: "θ싸", options: ["θ싸", "타", "f파", "차"], hintWord: "thank 🙏" },
+                { q: "the", a: "θ쎄", options: ["θ쎄", "테", "f페", "체"], hintWord: "them 👥" },
+                { q: "thi", a: "θ씨", options: ["θ씨", "티", "f피", "치"], hintWord: "thin 🧵" },
+                { q: "tho", a: "θ쏘", options: ["θ쏘", "토", "f포", "초"], hintWord: "thorn 🌵" },
+                { q: "thu", a: "θ써", options: ["θ써", "터", "f퍼", "처"], hintWord: "thumb 👍" },
+                { q: "pha", a: "f파", options: ["f파", "타", "θ싸", "차"], hintWord: "phantom 👻" },
+                { q: "phe", a: "f페", options: ["f페", "테", "θ쎄", "헤"], hintWord: "phenyl 🧪" },
+                { q: "phi", a: "f피", options: ["f피", "티", "θ씨", "키"], hintWord: "phil 👦" },
+                { q: "pho", a: "f포", options: ["f포", "토", "θ쏘", "호"], hintWord: "photo 📷" },
+                { q: "phu", a: "f퍼", options: ["f퍼", "터", "θ써", "허"], hintWord: "phut 💨" },
+                { q: "wha", a: "화", options: ["화", "콰", "와", "하"], hintWord: "what ❓" },
+                { q: "whe", a: "훼", options: ["훼", "퀘", "웨", "헤"], hintWord: "when ⏰" },
+                { q: "whi", a: "휘", options: ["휘", "퀴", "위", "히"], hintWord: "whip 🍦" },
+                { q: "who", a: "후", options: ["후", "쿠", "우", "호"], hintWord: "who 👤" },
+                { q: "whu", a: "훠", options: ["훠", "쿼", "워", "허"], hintWord: "whump 💥" }
+            ],
+            vowelteam: [
+                { q: "ee", a: "이-", options: ["이-", "애", "어", "우"], hintWord: "tree 🌳" },
+                { q: "ea", a: "이-", options: ["이-", "아", "에", "오"], hintWord: "tea 🍵" },
+                { q: "oo", a: "우-", options: ["우-", "오", "어", "아"], hintWord: "moon 🌙" },
+                { q: "oa", a: "오우", options: ["오우", "아", "어", "우"], hintWord: "boat ⛵" },
+                { q: "ow", a: "아우", options: ["아우", "에", "이", "어"], hintWord: "cow 🐄" },
+                { q: "ai", a: "에이", options: ["에이", "아이", "아", "우"], hintWord: "rain 🌧️" },
+                { q: "ay", a: "에이", options: ["에이", "아이", "이", "어"], hintWord: "play ⚽" },
+                { q: "oi", a: "오이", options: ["오이", "아이", "에이", "우이"], hintWord: "coin 🪙" }
             ],
             rcontrolled: [
                 { q: "ur", a: "얼", options: ["얼", "아", "오", "우"], hintWord: "burger 🍔" },
@@ -425,12 +484,6 @@
                 { q: "er", a: "얼", options: ["얼", "악", "옥", "억"], hintWord: "teacher 🧑‍🏫" },
                 { q: "ar", a: "아", options: ["아", "오", "우", "에"], hintWord: "car 🚗" },
                 { q: "or", a: "오", options: ["오", "아", "우", "에"], hintWord: "fork 🍴" }
-            ],
-            magice: [
-                { q: "a_e", a: "에이", options: ["에이", "아", "애", "어"], hintWord: "cake 🎂" },
-                { q: "i_e", a: "아이", options: ["아이", "이", "애", "어"], hintWord: "bike 🚲" },
-                { q: "o_e", a: "오우", options: ["오우", "오", "아", "우"], hintWord: "home 🏠" },
-                { q: "u_e", a: "유", options: ["유", "우", "어", "아"], hintWord: "cute 🐱" }
             ]
         };
 
@@ -443,15 +496,26 @@
         let stars = 0;
         let combo = 0;
 
+        // Web Speech API - 버튼 누를 때만 실행
+        function speakQuestion() {
+            if (!currentQuestion) return;
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(currentQuestion.q);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.8;
+            window.speechSynthesis.speak(utterance);
+        }
+
         // Category Management
         function changeCategory() {
             const cat = document.getElementById('categorySelect').value;
             if (cat === 'all') {
                 currentQuizList = [
                     ...quizDatabase.basic,
-                    ...quizDatabase.digraph,
-                    ...quizDatabase.rcontrolled,
-                    ...quizDatabase.magice
+                    ...quizDatabase.blend,
+                    ...quizDatabase.vowelteam,
+                    ...quizDatabase.rcontrolled
                 ];
             } else {
                 currentQuizList = [...quizDatabase[cat]];
