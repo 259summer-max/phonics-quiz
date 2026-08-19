@@ -218,8 +218,8 @@
         .option-btn {
             border: none;
             border-radius: 20px;
-            padding: 22px 10px;
-            font-size: 1.8rem;
+            padding: 20px 8px;
+            font-size: 1.7rem;
             font-weight: bold;
             color: white;
             cursor: pointer;
@@ -367,7 +367,7 @@
             <option value="basic">1. 기본 자음+모음 (ha, ba, fa...)</option>
             <option value="blend">2. 이중자음+모음 (cha, sha, tha, pha...)</option>
             <option value="vowelteam">3. 이중모음 (ee, ea, oo, ai...)</option>
-            <option value="rcontrolled">4. R-조합 모음 (ur, ir, ar...)</option>
+            <option value="rcontrolled">4. 1음절 R조합 음절 (bir, car, for...)</option>
         </select>
 
         <!-- Mascot Character -->
@@ -407,7 +407,7 @@
     </div>
 
     <script>
-        // Database (th -> θ접두사, f/ph -> f접두사 적용 완료)
+        // Database
         const quizDatabase = {
             basic: [
                 { q: "ha", a: "하", options: ["하", "가", "마", "바"], hintWord: "hat 🎩" },
@@ -479,22 +479,34 @@
                 { q: "oi", a: "오이", options: ["오이", "아이", "에이", "우이"], hintWord: "coin 🪙" }
             ],
             rcontrolled: [
-                { q: "ur", a: "얼", options: ["얼", "아", "오", "우"], hintWord: "burger 🍔" },
-                { q: "ir", a: "얼", options: ["얼", "에", "이", "유"], hintWord: "bird 🐦" },
-                { q: "er", a: "얼", options: ["얼", "악", "옥", "억"], hintWord: "teacher 🧑‍🏫" },
-                { q: "ar", a: "아", options: ["아", "오", "우", "에"], hintWord: "car 🚗" },
-                { q: "or", a: "오", options: ["오", "아", "우", "에"], hintWord: "fork 🍴" }
+                { q: "bir", a: "버얼", options: ["버얼", "바알", "보올", "비일"], hintWord: "bird 🐦" },
+                { q: "sir", a: "서얼", options: ["서얼", "사알", "소올", "스"], hintWord: "sir 👨" },
+                { q: "gir", a: "거얼", options: ["거얼", "가알", "고올", "기일"], hintWord: "girl 👧" },
+                { q: "bur", a: "버얼", options: ["버얼", "바알", "보올", "부울"], hintWord: "burger 🍔" },
+                { q: "fur", a: "f퍼얼", options: ["f퍼얼", "f파알", "f포올", "f푸울"], hintWord: "fur 🧥" },
+                { q: "nur", a: "너얼", options: ["너얼", "나알", "노올", "누울"], hintWord: "nurse 👩‍⚕️" },
+                { q: "tur", a: "터얼", options: ["터얼", "타알", "토올", "투울"], hintWord: "turtle 🐢" },
+                { q: "her", a: "허얼", options: ["허얼", "하알", "호올", "히일"], hintWord: "her 👩" },
+                { q: "ter", a: "터얼", options: ["터얼", "타알", "토올", "티일"], hintWord: "teacher 🧑‍🏫" },
+                { q: "car", a: "카알", options: ["카알", "커얼", "코올", "키일"], hintWord: "car 🚗" },
+                { q: "bar", a: "바알", options: ["바알", "버얼", "보올", "비일"], hintWord: "bar 🍫" },
+                { q: "par", a: "파알", options: ["파알", "퍼얼", "포올", "피일"], hintWord: "park 🏞️" },
+                { q: "far", a: "f파알", options: ["f파알", "f퍼얼", "f포올", "f피일"], hintWord: "far 🏃" },
+                { q: "for", a: "f포올", options: ["f포올", "f파알", "f퍼얼", "f푸울"], hintWord: "fork 🍴" },
+                { q: "tor", a: "토올", options: ["토올", "타알", "터얼", "투울"], hintWord: "torch 🔦" }
             ]
         };
 
         const mascots = ["🐶", "🐱", "🦊", "🐰", "🐼", "🦁", "🐻"];
         const animalStickers = ["🐶", "🐱", "🦊", "🐰", "🐼", "🦁", "🐯", "🐨", "🐸", "🐵"];
 
-        // Game State
+        // Game State & Spaced Repetition Queue
         let currentQuizList = [];
         let currentQuestion = null;
         let stars = 0;
         let combo = 0;
+        let scheduledQueue = [];
+        let questionCounter = 0;
 
         // Web Speech API - 버튼 누를 때만 실행
         function speakQuestion() {
@@ -510,6 +522,7 @@
         // Category Management
         function changeCategory() {
             const cat = document.getElementById('categorySelect').value;
+            scheduledQueue = [];
             if (cat === 'all') {
                 currentQuizList = [
                     ...quizDatabase.basic,
@@ -525,10 +538,19 @@
 
         // Game Logic
         function nextQuestion() {
+            questionCounter++;
             document.getElementById('hintDisplay').style.display = 'none';
 
-            const randomIndex = Math.floor(Math.random() * currentQuizList.length);
-            currentQuestion = currentQuizList[randomIndex];
+            // 5~8문제 전 틀렸던 문제가 스케줄링되어 있는지 확인 (복습 로직)
+            const dueIndex = scheduledQueue.findIndex(item => item.triggerCount <= questionCounter);
+            
+            if (dueIndex !== -1) {
+                currentQuestion = scheduledQueue[dueIndex].questionObj;
+                scheduledQueue.splice(dueIndex, 1);
+            } else {
+                const randomIndex = Math.floor(Math.random() * currentQuizList.length);
+                currentQuestion = currentQuizList[randomIndex];
+            }
 
             document.getElementById('questionText').innerText = currentQuestion.q;
 
@@ -568,9 +590,16 @@
                 updateStats();
                 setTimeout(nextQuestion, 1200);
             } else {
+                // 오답 시 5~8문제 뒤에 다시 출제되도록 스케줄링 등록
+                const delay = Math.floor(Math.random() * 4) + 5;
+                scheduledQueue.push({
+                    questionObj: currentQuestion,
+                    triggerCount: questionCounter + delay
+                });
+
                 combo = 0;
                 updateStats();
-                showToast("아쉬워요! 다시 해볼까? 💖");
+                showToast("아쉬워요! 조금 이따가 다시 도전! 💖");
             }
         }
 
